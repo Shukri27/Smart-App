@@ -7,58 +7,252 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    :root {
+      --navy: #0b2a4a;
+      --blue: #1565c0;
+      --teal: #00897b;
+      --bg: #f2f5f9;
+      --card: #ffffff;
+      --ink: #1b2330;
+      --muted: #5b6778;
+      --line: #e1e7ef;
+      --alert: #b3261e;
+      --alert-bg: #fdecea;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 28px;
+    }
+    .brand { font-weight: 600; letter-spacing: 0.2px; }
+    .brand span { opacity: 0.7; font-weight: 400; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 52px);
+    }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 20px 12px;
+      position: sticky;
+      top: 0;
+      height: fit-content;
+    }
+    .sidebar a {
+      display: block;
+      padding: 9px 12px;
+      border-radius: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    .sidebar a:hover { background: #eaf1fb; color: var(--blue); }
+
+    .content { padding: 24px 32px 48px; max-width: 880px; }
+
+    .banner {
+      background: linear-gradient(120deg, #0f3d68, #1565c0);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .banner .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      opacity: 0.8;
+    }
+    .identity { font-size: 1.25rem; font-weight: 600; margin: 4px 0 0; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .card h2 {
+      font-size: 1rem;
+      margin: 0 0 10px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h2::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+    .rows { list-style: none; margin: 0; padding: 0; }
+    .rows li {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+    .rows li:last-child { border-bottom: none; }
+    #allergies li {
+      color: var(--alert);
+      background: var(--alert-bg);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-bottom: none;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    button {
+      background: var(--blue);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #0d4f9c; }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      font: inherit;
+      font-size: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+    #qr { margin-top: 14px; }
+    #qr:empty { display: none; }
+
+    .welcome { max-width: 520px; margin: 60px auto; padding: 0 16px; }
+    .welcome h1 { color: var(--navy); margin-bottom: 12px; text-align: center; }
+    .welcome ul { padding-left: 0; list-style: none; margin: 12px 0 0; }
+    .welcome li { margin: 8px 0; }
+    .welcome a { color: var(--blue); font-weight: 600; }
+
+    .error {
+      color: var(--alert);
+      background: var(--alert-bg);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 20px;
+    }
+    .signout {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 10px;
+      }
+      .sidebar a { padding: 6px 10px; }
+      .content { padding: 16px; }
+    }
+    @media print {
+      .sidebar, #share-section, .signout, .topbar { display: none !important; }
+      .layout { display: block; }
+      .banner { background: none; color: #000; border: 1px solid #000; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>My summary</h1>
+  <header class="topbar">
+    <div class="brand">SMART Patient Summary <span>· SMART Health IT sandbox</span></div>
+  </header>
 
-    <section id="signed-out">
+  <section id="signed-out" class="welcome">
+    <h1>My summary</h1>
+    <div class="card">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
-    </section>
+    </div>
+  </section>
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
+  <div id="record" class="layout" hidden>
+    <aside class="sidebar">
+      <a href="#summary">Summary</a>
+      <a href="#problems-card">Problems</a>
+      <a href="#allergies-card">Allergies</a>
+      <a href="#medications-card">Medications</a>
+      <a href="#immunizations-card">Immunizations</a>
+      <a href="#results-card">Results</a>
+      <a href="#share-section">Health link</a>
+    </aside>
 
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
+    <main class="content">
+      <section id="summary" class="banner">
+        <div class="label">Patient</div>
+        <p id="identity" class="identity"></p>
+      </section>
 
-      <section>
+      <section class="card" id="problems-card">
+        <h2>Problems</h2>
+        <ul class="rows" id="problems"></ul>
+      </section>
+
+      <section class="card" id="allergies-card">
+        <h2>Allergies</h2>
+        <ul class="rows" id="allergies"></ul>
+      </section>
+
+      <section class="card" id="medications-card">
+        <h2>Medications</h2>
+        <ul class="rows" id="medications"></ul>
+      </section>
+
+      <section class="card" id="immunizations-card">
+        <h2>Immunizations</h2>
+        <ul class="rows" id="immunizations"></ul>
+      </section>
+
+      <section class="card" id="results-card">
+        <h2>Results</h2>
+        <ul class="rows" id="results"></ul>
+      </section>
+
+      <section class="card" id="share-section">
         <h2>SMART Health Link</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
+        <button id="share" type="button">Create health link</button>
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
+      <a href="./" id="sign-out" class="signout">Sign out</a>
+    </main>
+  </div>
 
-    <p id="error" class="error" hidden></p>
-  </main>
+  <p id="error" class="error" hidden></p>
+
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
