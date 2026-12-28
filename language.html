@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrossChart | Health in your language</title>
+  <style>
+    :root {
+      --ink: #0d3b3e;
+      --teal: #14746f;
+      --saffron: #f4b400;
+      --coral: #e76f51;
+      --sea: #2a9d8f;
+      --cream: #fbf6ea;
+      --card: #ffffff;
+      --line: #eadfc8;
+      --muted: #5d6b68;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(115deg, var(--ink) 0 62%, var(--teal) 62%);
+      color: #fff;
+      padding: 44px 24px 64px;
+      text-align: center;
+      border-bottom: 5px solid var(--saffron);
+      position: relative;
+      overflow: hidden;
+    }
+    .brand {
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+    .mark {
+      position: relative;
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      margin-right: 10px;
+    }
+    .mark::before, .mark::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 9px;
+      width: 26px;
+      height: 4px;
+      background: var(--saffron);
+      border-radius: 2px;
+    }
+    .mark::before { transform: rotate(45deg); }
+    .mark::after { transform: rotate(-45deg); }
+    header h1 { font-size: 2.3rem; margin: 14px 0 6px; font-weight: 700; }
+    header p { margin: 0 auto; max-width: 620px; opacity: 0.92; }
+
+    main {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 20px 56px;
+    }
+    main.swap { animation: fade 0.35s ease; }
+    @keyframes fade {
+      from { opacity: 0.35; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .langs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin: -36px 0 26px;
+    }
+    .lang {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--ink);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .lang::before {
+      content: "";
+      width: 100%;
+      height: 6px;
+      border-radius: 6px;
+      background: var(--c);
+      margin-bottom: 8px;
+    }
+    .lang:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(13, 59, 62, 0.12);
+    }
+    .lang:focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+    .lang[aria-pressed="true"] {
+      outline: 3px solid var(--c);
+      outline-offset: 2px;
+    }
+    .greet { font-size: 1.45rem; font-weight: 700; }
+    .lname { font-size: 0.85rem; color: var(--muted); }
+
+    .greeting {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--teal);
+      margin: 0 0 26px;
+      min-height: 2.4rem;
+    }
+
+    .heading { font-size: 1.3rem; color: var(--ink); margin: 0 0 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tile::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      top: -18px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: var(--c);
+      opacity: 0.12;
+    }
+    .num {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--c);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .tile h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--ink); }
+    .tile p { margin: 0; color: var(--muted); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .progress {
+      height: 12px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .progress div {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--teal), var(--saffron), var(--coral));
+      transition: width 0.4s;
+    }
+    .count { font-weight: 700; color: var(--teal); margin: 0 0 8px; }
+    .check {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .check:last-child { border-bottom: none; }
+    .check input { margin-top: 6px; width: 18px; height: 18px; accent-color: var(--teal); }
+    .check span { flex: 1; }
+    [dir="rtl"] .check { flex-direction: row-reverse; }
+    [dir="rtl"] .tile::after { right: auto; left: -18px; }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      main.swap, .lang, .progress div { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark"></span>CrossChart</div>
+    <h1 data-i="title">Your health, in your language</h1>
+    <p data-i="sub"></p>
+  </header>
+
+  <main id="page">
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" class="lang" data-lang="en" style="--c: var(--teal)">
+        <span class="greet">Hello</span><span class="lname">English</span>
+      </button>
+      <button type="button" class="lang" data-lang="es" style="--c: var(--coral)">
+        <span class="greet">Hola</span><span class="lname">Español</span>
+      </button>
+      <button type="button" class="lang" data-lang="fr" style="--c: #3b5ba9">
+        <span class="greet">Bonjour</span><span class="lname">Français</span>
+      </button>
+      <button type="button" class="lang" data-lang="ar" style="--c: var(--saffron)">
+        <span class="greet">مرحباً</span><span class="lname">العربية</span>
+      </button>
+      <button type="button" class="lang" data-lang="so" style="--c: var(--sea)">
+        <span class="greet">Salaan</span><span class="lname">Af-Soomaali</span>
+      </button>
+    </div>
+
+    <p class="greeting" id="greeting"></p>
+
+    <h2 class="heading" data-i="sections"></h2>
+    <div class="grid">
+      <div class="tile" style="--c: var(--teal)"><span class="num">01</span><h3 data-i="problems"></h3><p data-i="problems_d"></p></div>
+      <div class="tile" style="--c: var(--coral)"><span class="num">02</span><h3 data-i="allergies"></h3><p data-i="allergies_d"></p></div>
+      <div class="tile" style="--c: #3b5ba9"><span class="num">03</span><h3 data-i="medications"></h3><p data-i="medications_d"></p></div>
+      <div class="tile" style="--c: var(--sea)"><span class="num">04</span><h3 data-i="immunizations"></h3><p data-i="immunizations_d"></p></div>
+      <div class="tile" style="--c: var(--saffron)"><span class="num">05</span><h3 data-i="results"></h3><p data-i="results_d"></p></div>
+    </div>
+
+    <section class="panel">
+      <h2 class="heading" data-i="check_title"></h2>
+      <div class="progress"><div id="bar"></div></div>
+      <p class="count" id="count"></p>
+      <label class="check"><input type="checkbox" data-check><span data-i="c1"></span></label>
+      <label class="check"><input type="checkbox" data-check><span data-i="c2"></span></label>
+      <label class="check"><input type="checkbox" data-check><span data-i="c3"></span></label>
+      <label class="check"><input type="checkbox" data-check><span data-i="c4"></span></label>
+      <label class="check"><input type="checkbox" data-check><span data-i="c5"></span></label>
+    </section>
+
+    <footer data-i="footer"></footer>
+  </main>
+
+  <script>
+    var DICT = {
+      en: {
+        title: "Your health, in your language",
+        sub: "Choose a language, read what each part of your summary means, and get ready for your visit.",
+        sections: "What each section means",
+        problems: "Problems", problems_d: "Conditions your clinician has recorded.",
+        allergies: "Allergies", allergies_d: "Substances that may cause a reaction.",
+        medications: "Medications", medications_d: "Prescriptions and treatments you were given.",
+        immunizations: "Immunizations", immunizations_d: "Vaccines you have received.",
+        results: "Results", results_d: "Lab tests and measurements.",
+        check_title: "Bring to your visit",
+        c1: "Your health summary or QR code",
+        c2: "A list of every medicine you take, including over-the-counter ones",
+        c3: "Your allergies",
+        c4: "The questions you want to ask",
+        c5: "A qualified interpreter, if you want one",
+        progress: "{n} of {t} ready",
+        footer: "Translations are drafts. Each language needs review by a fluent speaker or a certified medical interpreter before real use."
+      },
+      es: {
+        title: "Tu salud, en tu idioma",
+        sub: "Elige un idioma, lee qué significa cada parte de tu resumen y prepárate para tu cita.",
+        sections: "Qué significa cada sección",
+        problems: "Problemas", problems_d: "Condiciones que tu médico ha registrado.",
+        allergies: "Alergias", allergies_d: "Sustancias que pueden causar una reacción.",
+        medications: "Medicamentos", medications_d: "Recetas y tratamientos que te dieron.",
+        immunizations: "Vacunas", immunizations_d: "Vacunas que has recibido.",
+        results: "Resultados", results_d: "Pruebas de laboratorio y mediciones.",
+        check_title: "Lleva a tu cita",
+        c1: "Tu resumen de salud o código QR",
+        c2: "Una lista de todos los medicamentos que tomas, incluidos los de venta libre",
+        c3: "Tus alergias",
+        c4: "Las preguntas que quieres hacer",
+        c5: "Un intérprete calificado, si lo deseas",
+        progress: "{n} de {t} listos",
+        footer: "Las traducciones son borradores. Cada idioma necesita revisión de un hablante fluido o de un intérprete médico certificado antes de usarlo."
+      },
+      fr: {
+        title: "Votre santé, dans votre langue",
+        sub: "Choisissez une langue, lisez ce que signifie chaque partie de votre résumé et préparez votre visite.",
+        sections: "Ce que signifie chaque section",
+        problems: "Problèmes", problems_d: "Affections enregistrées par votre médecin.",
+        allergies: "Allergies", allergies_d: "Substances pouvant provoquer une réaction.",
+        medications: "Médicaments", medications_d: "Ordonnances et traitements prescrits.",
+        immunizations: "Vaccins", immunizations_d: "Vaccins que vous avez reçus.",
+        results: "Résultats", results_d: "Analyses de laboratoire et mesures.",
+        check_title: "À apporter à votre rendez-vous",
+        c1: "Votre résumé de santé ou votre code QR",
+        c2: "La liste de tous vos médicaments, y compris ceux sans ordonnance",
+        c3: "Vos allergies",
+        c4: "Les questions que vous voulez poser",
+        c5: "Un interprète qualifié, si vous le souhaitez",
+        progress: "{n} sur {t} prêts",
+        footer: "Les traductions sont provisoires. Chaque langue doit être relue par un locuteur courant ou un interprète médical certifié avant utilisation."
+      },
+      ar: {
+        title: "صحتك بلغتك",
+        sub: "اختر لغة، واقرأ معنى كل قسم في ملخصك، واستعد لزيارتك.",
+        sections: "معنى كل قسم",
+        problems: "المشكلات", problems_d: "حالات سجّلها طبيبك.",
+        allergies: "الحساسية", allergies_d: "مواد قد تسبب تفاعلاً.",
+        medications: "الأدوية", medications_d: "الوصفات والعلاجات التي صُرفت لك.",
+        immunizations: "التطعيمات", immunizations_d: "اللقاحات التي تلقيتها.",
+        results: "النتائج", results_d: "الفحوص المخبرية والقياسات.",
+        check_title: "أحضر معك إلى الموعد",
+        c1: "ملخصك الصحي أو رمز QR",
+        c2: "قائمة بكل الأدوية التي تتناولها، بما فيها الأدوية التي تُشترى دون وصفة",
+        c3: "حساسيتك",
+        c4: "الأسئلة التي تريد طرحها",
+        c5: "مترجم فوري مؤهل، إن أردت",
+        progress: "{n} من {t} جاهز",
+        footer: "الترجمات مسودات. تحتاج كل لغة إلى مراجعة من متحدث بطلاقة أو مترجم طبي معتمد قبل الاستخدام."
+      },
+      so: {
+        title: "Caafimaadkaaga, luqaddaada",
+        sub: "Dooro luqad, akhri waxa qayb kasta oo warbixintaada ka mid ah macnaheeda, oona diyaar garow booqashadaada.",
+        sections: "Waxa qayb kasta macneeyo",
+        problems: "Dhibaatooyin", problems_d: "Xaaladaha dhakhtarkaagu diiwaan u galiyey.",
+        allergies: "Xasaasiyad", allergies_d: "Walxaha keeni kara falcelin.",
+        medications: "Daawooyin", medications_d: "Qoraallada iyo daaweynta laguu qoray.",
+        immunizations: "Tallaal", immunizations_d: "Tallaallada aad heshay.",
+        results: "Natiijooyin", results_d: "Baaritaanada shaybaadhka iyo cabbirrada.",
+        check_title: "Keen booqashadaada",
+        c1: "Warbixintaada caafimaadka ama koodka QR",
+        c2: "Liis dhammaan daawooyinka aad cuntid, oo ay ku jiraan kuwa aan qoraal lahayn",
+        c3: "Xasaasiyadaada",
+        c4: "Su'aalaha aad rabto inaad weydiiso",
+        c5: "Turjubaan xirfad leh, haddii aad rabto",
+        progress: "{n} ka mid ah {t} diyaar",
+        footer: "Turjumaadaha waa qabyo. Luqad kasta waa in ay eegaan dad luqadda si fiican u yaqaan ama turjubaano caafimaad oo shahaado leh ka hor inta aan la isticmaalin."
+      }
+    };
+
+    var LANG_KEY = "crosschart-lang";
+    var CHECK_KEY = "crosschart-checks";
+
+    function store(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
+    function load(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    var current = DICT[load(LANG_KEY)] ? load(LANG_KEY) : "en";
+    var boxes = Array.prototype.slice.call(document.querySelectorAll("[data-check]"));
+    var page = document.getElementById("page");
+
+    var saved = [];
+    try { saved = JSON.parse(load(CHECK_KEY) || "[]"); } catch (e) {}
+    boxes.forEach(function (box, i) {
+      box.checked = !!saved[i];
+      box.addEventListener("change", saveChecks);
+    });
+
+    function saveChecks() {
+      store(CHECK_KEY, JSON.stringify(boxes.map(function (b) { return b.checked; })));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      document.getElementById("bar").style.width = (done / boxes.length * 100) + "%";
+      document.getElementById("count").textContent = DICT[current].progress
+        .replace("{n}", done)
+        .replace("{t}", boxes.length);
+    }
+
+    var GREETINGS = { en: "Hello", es: "Hola", fr: "Bonjour", ar: "مرحباً", so: "Salaan" };
+
+    function applyLang(code) {
+      current = code;
+      var d = DICT[code];
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i]").forEach(function (el) {
+        var key = el.getAttribute("data-i");
+        if (d[key]) el.textContent = d[key];
+      });
+      document.querySelectorAll(".lang").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === code));
+      });
+      document.getElementById("greeting").textContent = GREETINGS[code];
+      page.classList.remove("swap");
+      void page.offsetWidth;
+      page.classList.add("swap");
+      store(LANG_KEY, code);
+      updateProgress();
+    }
+
+    document.querySelectorAll(".lang").forEach(function (b) {
+      b.addEventListener("click", function () { applyLang(b.dataset.lang); });
+    });
+
+    applyLang(current);
+  </script>
+</body>
+</html>
