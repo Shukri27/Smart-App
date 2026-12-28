@@ -53,3 +53,32 @@ The app builds the summary in the browser from these requests.
 - The app reads data only and doesn't write to the record.
 - It uses only sandbox data, not real patient records.
 - Translations are drafts. They should be reviewed by a fluent speaker or a certified medical interpreter before any real use.
+
+## Requirement 1: Working app and clear purpose
+- **Intended user:** Clinicians, care navigators, and interpreters who need a patient's language and social needs quickly.
+- **Problem:** Language needs and social factors are often buried in a record, so they get missed.
+- **Changes from the starter app:** Redesigned summary layout; added an Access card (preferred language, interpreter flag, social needs); added a Languages page (CrossChart) with greetings, section titles, and a saved checklist.
+- **Requirement 6:** Not applicable.
+
+## Requirement 2: FHIR data retrieval and use
+- **Sandbox:** SMART Health IT sandbox (launch.smarthealthit.org), synthetic patient Bret Abdul Hayes.
+- **Requests:** Patient read; Condition, AllergyIntolerance, MedicationRequest, and Immunization filtered by `patient={id}`; Observation filtered by `patient={id}&category=laboratory`.
+- **How it's used:** The patient ID from `client.patient.read()` scopes every other request. Condition codes drive the social-needs list. `Patient.communication` drives the preferred language and interpreter flag.
+
+## Requirement 3: SMART workflow and settings
+- **Launch type:** Standalone launch with patient login.
+- **FHIR server (iss):** `launch.html` builds the sandbox FHIR URL from its launch settings. The client library reads the server's SMART configuration to find the authorization endpoints.
+- **Client ID:** `my_web_app`. It identifies the app and is not a secret. The access token is what grants data access, and it's kept in session storage.
+- **Scopes:** `launch/patient` (patient context), `openid` and `fhirUser` (who is signed in), and `patient/...read` (read-only access to each resource the app uses).
+- **Redirect URI:** `index.html` on GitHub Pages. It must match the redirect configured in `launch.html`.
+- **Starting authorization:** `FHIR.oauth2.authorize()` in `launch.html` sends the browser to the sandbox sign-in.
+- **Completing authorization:** `FHIR.oauth2.ready()` in `index.html` handles the return, exchanges the code for an access token, and returns a client for authorized requests.
+
+## Requirement 4: Accurate and understandable information
+- Missing name shows "Unknown." Missing birth date or gender shows "—." An empty section shows "None recorded."
+- "None recorded" means nothing was documented. It does not mean there are no allergies or conditions.
+
+## Requirement 5: Responsible development
+- **Synthetic data:** Only the SMART sandbox patient is used.
+- **Secrets:** The repository contains no passwords or client secrets. Tokens are held in session storage and cleared on sign out.
+- **Limitations:** Read-only. Social needs are detected by ICD-10 codes and keyword matching, so they may miss some cases. Translations are drafts pending review by fluent speakers or certified interpreters.
