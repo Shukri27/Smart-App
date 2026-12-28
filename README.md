@@ -39,9 +39,9 @@ The sandbox doesn't implement `Patient/$summary`, so the app assembles the summa
 ## 3. SMART workflow and settings
 
 - **Launch type:** Standalone launch, patient login.
-- **FHIR server (iss):** `https://launch.smarthealthit.org/v/r4/fhir`
-- **Client ID:** [your client ID from launch.html]
-- **Scopes:** `patient/Patient.read` plus read access to the five resources above. All are read-only.
+- **FHIR server (iss):** Built at runtime in `launch.html` as `https://launch.smarthealthit.org/v/r4/sim/<encoded settings>/fhir`. The settings select a patient login.
+- **Client ID:** my_web_app
+- **Scopes:** `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read`. All are read-only.
 - **Redirect URL:** `index.html` on the GitHub Pages site.
 - **Sign-in and token:** The `fhirclient` library handles the redirect, exchanges the code for an access token using PKCE, and sends the token with each request. The token is kept in session storage, and Sign out clears it.
 
